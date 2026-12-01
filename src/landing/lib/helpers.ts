@@ -72,23 +72,30 @@ export type SubmittedReview = {
 
 export type SubmittedReviewDraft = Omit<SubmittedReview, "id">;
 
+function normalizeAssetUrl(raw: string): string {
+  const trimmed = raw.trim();
+  if (/^\/https?:\/\//i.test(trimmed)) return trimmed.slice(1);
+  if (/^(https?:\/\/|data:|blob:|\/)/i.test(trimmed)) return trimmed;
+  return `/${trimmed.replace(/^\.\//, "")}`;
+}
+
+/** Normalize relative public asset paths while preserving remote HTTPS and rooted URLs. */
 export function cleanAsset(url?: unknown, fallback = ""): string {
-  if (typeof url === "string" && url.length > 0) {
-    if (url.startsWith("/")) return url;
-    return `/${url.replace(/^\.\//, "")}`;
+  if (typeof url === "string" && url.trim().length > 0) {
+    return normalizeAssetUrl(url);
   }
-  return fallback;
+  return fallback.trim().length > 0 ? normalizeAssetUrl(fallback) : "";
 }
 
 export function readHeroBeanUrls(block: LandingBlock): Record<string, string> {
   const ex = block?.extra || {};
   return {
-    "assets/cutouts/bean-1.png": cleanAsset(ex.bean_1_url, "/assets/cutouts/bean-1.png"),
-    "assets/cutouts/bean-2.png": cleanAsset(ex.bean_2_url, "/assets/cutouts/bean-2.png"),
-    "assets/cutouts/bean-3.png": cleanAsset(ex.bean_3_url, "/assets/cutouts/bean-3.png"),
-    "assets/cutouts/bean-4.png": cleanAsset(ex.bean_4_url, "/assets/cutouts/bean-4.png"),
-    "assets/cutouts/bean-5.png": cleanAsset(ex.bean_5_url, "/assets/cutouts/bean-5.png"),
-    "assets/cutouts/bean-6.png": cleanAsset(ex.bean_6_url, "/assets/cutouts/bean-6.png"),
+    "assets/cutouts/bean-1.png": cleanAsset(ex.bean_1_url, "assets/cutouts/bean-1.png"),
+    "assets/cutouts/bean-2.png": cleanAsset(ex.bean_2_url, "assets/cutouts/bean-2.png"),
+    "assets/cutouts/bean-3.png": cleanAsset(ex.bean_3_url, "assets/cutouts/bean-3.png"),
+    "assets/cutouts/bean-4.png": cleanAsset(ex.bean_4_url, "assets/cutouts/bean-4.png"),
+    "assets/cutouts/bean-5.png": cleanAsset(ex.bean_5_url, "assets/cutouts/bean-5.png"),
+    "assets/cutouts/bean-6.png": cleanAsset(ex.bean_6_url, "assets/cutouts/bean-6.png"),
   };
 }
 
@@ -457,7 +464,9 @@ export function readCollectionProduct(
   const price200g = numVal(ex, "price_200g", 35000);
   const price100g = numVal(ex, "price_100g", 0);
   const priceDisplay = strVal(ex, "price_display", formatIDR(price100g > 0 ? price100g : price200g));
-  const beanSet = COLLECTION_BEAN_SETS[index % COLLECTION_BEAN_SETS.length] ?? COLLECTION_BEAN_SETS[0];
+  const rawBeanSet =
+    COLLECTION_BEAN_SETS[index % COLLECTION_BEAN_SETS.length] ?? COLLECTION_BEAN_SETS[0];
+  const beanSet = rawBeanSet.map((bean) => ({ ...bean, src: cleanAsset(bean.src) }));
   return {
     isEn: locale === "en",
     featured: variant === "center-featured",
@@ -479,9 +488,9 @@ export function readCollectionProduct(
     roastLevel: tr(strVal(ex, "roast_level", "Medium"), locale),
     bestFor: tr(strVal(ex, "best_for", "-"), locale),
     tastingNotes: strArrVal(ex, "tasting_notes", []).map((note) => tr(note, locale)),
-    textureUrl: strVal(ex, "texture_url", "assets/textures/arabica-crema.jpg"),
+    textureUrl: cleanAsset(ex?.texture_url, "assets/textures/arabica-crema.jpg"),
     textureAlt: tr(strVal(ex, "texture_alt", ""), locale),
-    pouchUrl: typeof block.image_url === "string" ? block.image_url : "assets/cutouts/arabica-pouch.png",
+    pouchUrl: cleanAsset(block.image_url, "assets/cutouts/arabica-pouch.png"),
     imageAlt: tr(strVal(ex, "image_alt", rawTitle), locale),
     pouchWidth: numVal(ex, "pouch_width", 460),
     pouchHeight: numVal(ex, "pouch_height", 780),
@@ -514,8 +523,8 @@ export function readComingSoonMeta(block: LandingBlock, locale: Locale = "id") {
       locale,
     ),
     textureAlt: tr(strVal(ex, "texture_alt", "Tekstur crema espresso kopi sangrai"), locale),
-    beanAUrl: cleanAsset(ex?.bean_1_url, "/assets/cutouts/bean-1.png"),
-    beanBUrl: cleanAsset(ex?.bean_5_url, "/assets/cutouts/bean-5.png"),
+    beanAUrl: cleanAsset(ex?.bean_1_url, "assets/cutouts/bean-1.png"),
+    beanBUrl: cleanAsset(ex?.bean_5_url, "assets/cutouts/bean-5.png"),
   };
 }
 
@@ -550,8 +559,8 @@ export function readAboutMeta(block: LandingBlock, locale: Locale = "id") {
       locale,
     ),
     textureAlt: tr(strVal(ex, "texture_alt", "Tekstur crema espresso cokelat keemasan"), locale),
-    beanAUrl: cleanAsset(ex?.bean_3_url, "/assets/cutouts/bean-3.png"),
-    beanBUrl: cleanAsset(ex?.bean_5_url, "/assets/cutouts/bean-5.png"),
+    beanAUrl: cleanAsset(ex?.bean_3_url, "assets/cutouts/bean-3.png"),
+    beanBUrl: cleanAsset(ex?.bean_5_url, "assets/cutouts/bean-5.png"),
   };
 }
 
