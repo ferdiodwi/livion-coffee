@@ -75,9 +75,9 @@ export function Footer({ block }: SectionComponentProps) {
         </div>
 
         <div className="mx-auto max-w-[1400px] px-5 pt-4 pb-24 sm:px-7 sm:pt-6 sm:pb-24 lg:px-12 lg:pt-8 lg:pb-24">
-        <div className="overflow-hidden py-4 sm:py-6">
-          <p className="text-center font-hero text-[clamp(6rem,26vw,21.5rem)] leading-[0.82] font-extrabold lowercase tracking-[-0.045em] text-[#B05D44] select-none">
-            {bind(block, "title")}
+        <div className="overflow-x-clip py-4 sm:py-6">
+          <p className="text-center font-hero text-[clamp(6rem,26vw,21.5rem)] leading-[0.82] font-extrabold tracking-[-0.045em] text-[#B05D44]">
+            <span className="inline-block">{bind(block, "title")}</span>
           </p>
         </div>
 

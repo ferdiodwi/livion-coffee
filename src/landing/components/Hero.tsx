@@ -65,7 +65,7 @@ function HeroActivePouch({ block }: { section?: LandingSection; block: LandingBl
   return (
     <div
       key={block.order ?? 0}
-      className="livion-swap-pouch relative z-20 flex h-full w-full items-center justify-center p-4"
+      className="livion-swap-pouch pointer-events-none relative z-20 flex h-full w-full items-center justify-center p-4"
     >
       <img
         src={bind(block, "image_url")}
@@ -73,7 +73,7 @@ function HeroActivePouch({ block }: { section?: LandingSection; block: LandingBl
         width={lot.pouchWidth}
         height={lot.pouchHeight}
         {...imgPerfProps()}
-        className="h-[88%] w-auto object-contain select-none drop-shadow-[0_26px_30px_rgba(36,29,24,0.24)]"
+        className="pointer-events-auto h-[88%] w-auto object-contain select-none drop-shadow-[0_26px_30px_rgba(36,29,24,0.24)]"
       />
     </div>
   );
@@ -234,7 +234,7 @@ export function Hero({ section, block }: SectionComponentProps) {
           {/* Monumental Display Headline */}
           <h1
             {...heroEnterAttr()}
-            className="pointer-events-none relative z-10 mx-auto max-w-[1220px] text-center font-hero font-extrabold tracking-[-0.04em] text-[#3E2216] select-none"
+            className="relative z-10 mx-auto max-w-[1220px] text-center font-hero font-extrabold tracking-[-0.04em] text-[#3E2216]"
           >
             <span className="flex flex-wrap items-baseline justify-center gap-x-3 sm:gap-x-5">
               <span className="text-[clamp(1.35rem,3.1vw,2.75rem)] leading-none font-bold tracking-[-0.03em] text-[#3E2216]">
